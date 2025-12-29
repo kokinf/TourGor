@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head><title>Вход — Менеджер Tourgor</title></head>
+<body>
+  <h2>Вход для менеджера</h2>
+  <form method="POST">
+    Email: <input type="email" name="email" required><br><br>
+    Пароль: <input type="password" name="password" required><br><br>
+    <button type="submit">Войти</button>
+  </form>
+  {{if .Error}}
+    <p style="color:red;">{{.Error}}</p>
+  {{end}}
+</body>
+</html>

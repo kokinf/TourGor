@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Панель менеджера - Tourgor</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <header>
+        <div class="logo">Tourgor — Менеджер</div>
+        <nav>
+            <a href="/manager/clients">Управление клиентами</a>
+            <a href="/manager/bookings">Управление бронированиями</a>
+            <a href="/manager/tours">Управление турами</a>
+            <a href="/logout">Выход</a>
+        </nav>
+    </header>
+
+    <main class="profile-page">
+        <aside class="sidebar">
+            <div class="user-info">
+                <p><strong>{{ .User.Email }}</strong></p>
+                <p><strong>Менеджер</strong></p>
+            </div>
+            <ul>
+                <li><a href="/manager/clients">Управление клиентами</a></li>
+                <li><a href="/manager/bookings">Управление бронированиями</a></li>
+                <li><a href="/manager/tours">Управление турами</a></li>
+            </ul>
+        </aside>
+
+        <section class="content">
+            <!-- Управление клиентами -->
+            {{if eq .View "clients"}}
+                <h2>Управление клиентами</h2>
+                <button id="createClientBtn" class="btn-primary">Создать клиента</button>
+                
+                <div class="clients-table">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Имя</th>
+                                <th>Email</th>
+                                <th>Телефон</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{ range .Clients }}
+                            <tr>
+                                <td>{{ .FullName }}</td>
+                                <td>{{ .Email }}</td>
+                                <td>{{ if .Phone }}{{ .Phone }}{{ else }}Не указан{{ end }}</td>
+                                <td>
+                                    <button class="edit-client-btn" data-id="{{ .ID }}">Редактировать</button>
+                                </td>
+                            </tr>
+                            {{ end }}
+                        </tbody>
+                    </table>
+                </div>
+            {{end}}
+
+            <!-- Управление бронированиями -->
+            {{if eq .View "bookings"}}
+                <h2>Управление бронированиями</h2>
+                <div class="bookings-table">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Клиент</th>
+                                <th>Тур</th>
+                                <th>Даты</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{ range .Bookings }}
+                            <tr>
+                                <td>{{ .UserEmail }}</td>
+                                <td>{{ .TourTitle }}</td>
+                                <td>{{ .TravelStart }} - {{ .TravelEnd }}</td>
+                                <td>
+                                    {{if eq .Status "pending"}}
+                                        <span style="color:orange;">Ожидает оплаты</span>
+                                    {{else if eq .Status "confirmed"}}
+                                        <span style="color:green;">Подтверждено</span>
+                                    {{else if eq .Status "cancelled"}}
+                                        <span style="color:red;">Отменено</span>
+                                    {{else if eq .Status "rejected"}}
+                                        <span style="color:gray;">Отклонено</span>
+                                    {{end}}
+                                </td>
+                                <td>
+                                    {{if eq .Status "pending"}}
+                                        <button class="btn-approve" data-id="{{.ID}}">Подтвердить</button>
+                                        <button class="btn-reject" data-id="{{.ID}}">Отклонить</button>
+                                    {{else if eq .Status "confirmed"}}
+                                        <button class="btn-cancel" data-id="{{.ID}}">Отменить</button>
+                                    {{end}}
+                                </td>
+                            </tr>
+                            {{ end }}
+                        </tbody>
+                    </table>
+                </div>
+            {{end}}
+
+            <!-- Управление турами -->
+            {{if eq .View "tours"}}
+                <h2>Управление турами</h2>
+                <button id="addTourBtn" class="btn-primary">Добавить тур</button>
+                
+                <div class="tours-table">
+                    <table class="orders-table">
+                        <thead>
+                            <tr>
+                                <th>Название</th>
+                                <th>Страна</th>
+                                <th>Цена</th>
+                                <th>Тип</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{ range .Tours }}
+                            <tr>
+                                <td>{{ .Title }}</td>
+                                <td>{{ .Country }}</td>
+                                <td>{{ .Price }} ₽</td>
+                                <td>
+                                {{if eq .TourType "beach"}}Пляжный
+                                {{else if eq .TourType "excursion"}}Экскурсионный
+                                {{else if eq .TourType "ski"}}Горнолыжный
+                                {{else}}{{ .TourType }}{{end}}
+                                </td>
+                                <td>
+                                    <button class="edit-tour-btn" data-id="{{ .ID }}">Редактировать</button>
+                                </td>
+                            </tr>
+                            {{ end }}
+                        </tbody>
+                    </table>
+                </div>
+            {{end}}
+        </section>
+    </main>
+
+    <!-- Модальные окна -->
+    <!-- Создание клиента -->
+    <div id="createClientModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Создание нового клиента</h3>
+            <form id="createClientForm">
+                <div class="form-group">
+                    <label>Имя:</label>
+                    <input type="text" id="clientFullName" placeholder="Полное имя" required>
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="clientEmail" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <label>Пароль:</label>
+                    <input type="password" id="clientPassword" placeholder="Пароль" required>
+                </div>
+                <div class="form-group">
+                    <label>Телефон:</label>
+                    <input type="text" id="clientPhone" placeholder="Телефон (необязательно)">
+                </div>
+                <button type="submit" class="btn-primary">Создать клиента</button>
+                <p id="createClientError" class="error" style="display:none;"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Редактирование клиента -->
+    <div id="editClientModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Редактирование клиента</h3>
+            <form id="editClientForm">
+                <input type="hidden" id="editClientID">
+                <div class="form-group">
+                    <label>Имя:</label>
+                    <input type="text" id="editClientFullName" placeholder="Полное имя" required>
+                </div>
+                <div class="form-group">
+                    <label>Email:</label>
+                    <input type="email" id="editClientEmail" placeholder="Email" required>
+                </div>
+                <div class="form-group">
+                    <label>Телефон:</label>
+                    <input type="text" id="editClientPhone" placeholder="Телефон">
+                </div>
+                <button type="submit" class="btn-primary">Сохранить изменения</button>
+                <p id="editClientError" class="error" style="display:none;"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Добавление тура -->
+    <div id="addTourModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Добавить новый тур</h3>
+            <form id="addTourForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>Название тура:</label>
+                    <input type="text" name="title" placeholder="Название тура" required>
+                </div>
+                <div class="form-group">
+                    <label>Описание:</label>
+                    <textarea name="description" placeholder="Описание" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Страна:</label>
+                    <input type="text" name="country" placeholder="Страна" required>
+                </div>
+                <div class="form-group">
+                    <label>Город:</label>
+                    <input type="text" name="city" placeholder="Город">
+                </div>
+                <div class="form-group">
+                    <label>Цена:</label>
+                    <input type="number" name="price" placeholder="Цена" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Тип тура:</label>
+                    <select name="tour_type" required>
+                        <option value="beach">Пляжный</option>
+                        <option value="excursion">Экскурсионный</option>
+                        <option value="ski">Горнолыжный</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Фото тура:</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+                <button type="submit" class="btn-primary">Создать тур</button>
+                <p id="addTourError" class="error" style="display:none;"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Редактирование тура -->
+    <div id="editTourModal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Редактирование тура</h3>
+            <form id="editTourForm" enctype="multipart/form-data">
+                <input type="hidden" id="editTourID">
+                <div class="form-group">
+                    <label>Название тура:</label>
+                    <input type="text" id="editTourTitle" placeholder="Название тура" required>
+                </div>
+                <div class="form-group">
+                    <label>Описание:</label>
+                    <textarea id="editTourDescription" placeholder="Описание" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Страна:</label>
+                    <input type="text" id="editTourCountry" placeholder="Страна" required>
+                </div>
+                <div class="form-group">
+                    <label>Город:</label>
+                    <input type="text" id="editTourCity" placeholder="Город">
+                </div>
+                <div class="form-group">
+                    <label>Цена:</label>
+                    <input type="number" id="editTourPrice" placeholder="Цена" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Тип тура:</label>
+                    <select id="editTourType" required>
+                        <option value="beach">Пляжный</option>
+                        <option value="excursion">Экскурсионный</option>
+                        <option value="ski">Горнолыжный</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Текущее фото:</label>
+                    <img id="currentImage" src="" alt="Текущее фото" style="max-width: 100%; height: auto; margin-bottom: 1rem;">
+                </div>
+                <div class="form-group">
+                    <label>Загрузить новое фото:</label>
+                    <input type="file" name="image" accept="image/*">
+                </div>
+                <div class="form-group">
+                    <label>Активен:</label>
+                    <select id="editTourActive">
+                        <option value="true">Да</option>
+                        <option value="false">Нет</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">Сохранить изменения</button>
+                <p id="editTourError" class="error" style="display:none;"></p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Общие функции
+        function closeAllModals() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        document.querySelectorAll('.close').forEach(btn => {
+            btn.addEventListener('click', closeAllModals);
+        });
+
+        // Создание клиента
+        document.getElementById('createClientBtn')?.addEventListener('click', () => {
+            closeAllModals();
+            document.getElementById('createClientModal').style.display = 'flex';
+        });
+
+        document.getElementById('createClientForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('clientFullName').value;
+            const email = document.getElementById('clientEmail').value;
+            const password = document.getElementById('clientPassword').value;
+            const phone = document.getElementById('clientPhone').value;
+            
+            if (!fullName || !email || !password) {
+                alert('Заполните все обязательные поля');
+                return;
+            }
+            
+            try {
+                const res = await fetch('/manager/client', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ full_name: fullName, email, password, phone }),
+                    credentials: 'include'
+                });
+                
+                if (res.ok) {
+                    alert('Клиент создан!');
+                    location.reload();
+                } else {
+                    const error = await res.json();
+                    document.getElementById('createClientError').textContent = error.error || 'Ошибка создания';
+                    document.getElementById('createClientError').style.display = 'block';
+                }
+            } catch (err) {
+                alert('Ошибка сети: ' + err.message);
+            }
+        });
+
+        // Редактирование клиента
+        document.querySelectorAll('.edit-client-btn').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const clientID = this.getAttribute('data-id');
+                closeAllModals();
+                document.getElementById('editClientModal').style.display = 'flex';
+                
+                try {
+                    const res = await fetch(`/manager/client/${clientID}`, {
+                        method: 'GET',
+                        credentials: 'include'
+                    });
+                    
+                    if (res.ok) {
+                        const client = await res.json();
+                        document.getElementById('editClientID').value = client.id;
+                        document.getElementById('editClientFullName').value = client.full_name;
+                        document.getElementById('editClientEmail').value = client.email;
+                        document.getElementById('editClientPhone').value = client.phone || '';
+                    } else {
+                        alert('Ошибка загрузки данных клиента');
+                    }
+                } catch (err) {
+                    alert('Ошибка сети: ' + err.message);
+                }
+            });
+        });
+
+        document.getElementById('editClientForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const clientID = document.getElementById('editClientID').value;
+            const fullName = document.getElementById('editClientFullName').value;
+            const email = document.getElementById('editClientEmail').value;
+            const phone = document.getElementById('editClientPhone').value;
+            
+            if (!fullName || !email) {
+                alert('Заполните все обязательные поля');
+                return;
+            }
+            
+            try {
+                const res = await fetch(`/manager/client/${clientID}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ full_name: fullName, email, phone }),
+                    credentials: 'include'
+                });
+                
+                if (res.ok) {
+                    alert('Данные клиента обновлены!');
+                    location.reload();
+                } else {
+                    const error = await res.json();
+                    document.getElementById('editClientError').textContent = error.error || 'Ошибка обновления';
+                    document.getElementById('editClientError').style.display = 'block';
+                }
+            } catch (err) {
+                alert('Ошибка сети: ' + err.message);
+            }
+        });
+
+        // Управление турами - добавление
+        document.getElementById('addTourBtn')?.addEventListener('click', () => {
+            closeAllModals();
+            document.getElementById('addTourModal').style.display = 'flex';
+        });
+
+        document.getElementById('addTourForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('title', document.querySelector('#addTourModal [name="title"]').value);
+            formData.append('description', document.querySelector('#addTourModal [name="description"]').value);
+            formData.append('country', document.querySelector('#addTourModal [name="country"]').value);
+            formData.append('city', document.querySelector('#addTourModal [name="city"]').value);
+            formData.append('price', document.querySelector('#addTourModal [name="price"]').value);
+            formData.append('tour_type', document.querySelector('#addTourModal [name="tour_type"]').value);
+            
+            const fileInput = document.querySelector('#addTourModal [name="image"]');
+            if (fileInput.files.length > 0) {
+                formData.append('image', fileInput.files[0]);
+            }
+
+            try {
+                const res = await fetch('/manager/tour', {
+                    method: 'POST',
+                    body: formData,
+                    credentials: 'include'
+                });
+
+                if (res.ok) {
+                    alert('Тур создан!');
+                    location.reload();
+                } else {
+                    const result = await res.json();
+                    document.getElementById('addTourError').textContent = result.error || 'Ошибка создания';
+                    document.getElementById('addTourError').style.display = 'block';
+                }
+            } catch (err) {
+                alert('Ошибка сети: ' + err.message);
+            }
+        });
+
+        // Управление турами - редактирование
+        document.querySelectorAll('.edit-tour-btn').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const tourID = this.getAttribute('data-id');
+                closeAllModals();
+                document.getElementById('editTourModal').style.display = 'flex';
+                
+                try {
+                    const res = await fetch(`/manager/tour/${tourID}`, {
+                        method: 'GET',
+                        credentials: 'include'
+                    });
+                    
+                    if (res.ok) {
+                        const tour = await res.json();
+                        document.getElementById('editTourID').value = tour.id;
+                        document.getElementById('editTourTitle').value = tour.title;
+                        document.getElementById('editTourDescription').value = tour.description;
+                        document.getElementById('editTourCountry').value = tour.country;
+                        document.getElementById('editTourCity').value = tour.city || '';
+                        document.getElementById('editTourPrice').value = tour.price;
+                        document.getElementById('editTourType').value = tour.tour_type;
+                        document.getElementById('editTourActive').value = tour.is_active.toString();
+                        document.getElementById('currentImage').src = tour.image_url || 'https://via.placeholder.com/300x200?text=Тур';
+                    } else {
+                        alert('Ошибка загрузки данных тура');
+                    }
+                } catch (err) {
+                    alert('Ошибка сети: ' + err.message);
+                }
+            });
+        });
+
+        document.getElementById('editTourForm')?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('title', document.getElementById('editTourTitle').value);
+            formData.append('description', document.getElementById('editTourDescription').value);
+            formData.append('country', document.getElementById('editTourCountry').value);
+            formData.append('city', document.getElementById('editTourCity').value);
+            formData.append('price', document.getElementById('editTourPrice').value);
+            formData.append('tour_type', document.getElementById('editTourType').value);
+            formData.append('is_active', document.getElementById('editTourActive').value);
+            
+            // Добавляем файл, если выбран
+            const fileInput = document.querySelector('#editTourModal input[type="file"]');
+            if (fileInput.files.length > 0) {
+                formData.append('image', fileInput.files[0]);
+            }
+            
+            const tourID = document.getElementById('editTourID').value;
+            
+            try {
+                const res = await fetch(`/manager/tour/${tourID}`, {
+                    method: 'PUT',
+                    body: formData,
+                    credentials: 'include'
+                });
+                
+                if (res.ok) {
+                    alert('Данные тура обновлены!');
+                    location.reload();
+                } else {
+                    const error = await res.json();
+                    document.getElementById('editTourError').textContent = error.error || 'Ошибка обновления';
+                    document.getElementById('editTourError').style.display = 'block';
+                }
+            } catch (err) {
+                alert('Ошибка сети: ' + err.message);
+            }
+        });
+
+        // Управление бронированиями
+        document.querySelectorAll('.btn-approve').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const bookingId = this.getAttribute('data-id');
+                if (confirm('Подтвердить бронирование?')) {
+                    try {
+                        const res = await fetch(`/manager/booking/${bookingId}/approve`, {
+                            method: 'POST',
+                            credentials: 'include'
+                        });
+
+                        if (res.ok) {
+                            alert('Бронирование подтверждено!');
+                            location.reload();
+                        } else {
+                            const result = await res.json();
+                            alert('Ошибка: ' + (result.error || 'Неизвестная ошибка'));
+                        }
+                    } catch (err) {
+                        alert('Ошибка сети: ' + err.message);
+                    }
+                }
+            });
+        });
+
+        document.querySelectorAll('.btn-reject').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const bookingId = this.getAttribute('data-id');
+                if (confirm('Отклонить бронирование?')) {
+                    try {
+                        const res = await fetch(`/manager/booking/${bookingId}/reject`, {
+                            method: 'POST',
+                            credentials: 'include'
+                        });
+
+                        if (res.ok) {
+                            alert('Бронирование отклонено!');
+                            location.reload();
+                        } else {
+                            const result = await res.json();
+                            alert('Ошибка: ' + (result.error || 'Неизвестная ошибка'));
+                        }
+                    } catch (err) {
+                        alert('Ошибка сети: ' + err.message);
+                    }
+                }
+            });
+        });
+
+        document.querySelectorAll('.btn-cancel').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const bookingId = this.getAttribute('data-id');
+                if (confirm('Отменить бронирование?')) {
+                    try {
+                        const res = await fetch(`/manager/booking/${bookingId}/cancel`, {
+                            method: 'POST',
+                            credentials: 'include'
+                        });
+
+                        if (res.ok) {
+                            alert('Бронирование отменено!');
+                            location.reload();
+                        } else {
+                            const result = await res.json();
+                            alert('Ошибка: ' + (result.error || 'Неизвестная ошибка'));
+                        }
+                    } catch (err) {
+                        alert('Ошибка сети: ' + err.message);
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

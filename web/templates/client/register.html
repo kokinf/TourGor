@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Регистрация — Tourgor</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <h2>Регистрация клиента</h2>
+  <form method="POST" action="/register">
+    Имя: <input name="full_name" required><br>
+    Email: <input name="email" type="email" required><br>
+    Пароль: <input name="password" type="password" required><br>
+    <button>Зарегистрироваться</button>
+  </form>
+  {{if .Error}}
+    <p style="color:red;">{{.Error}}</p>
+  {{end}}
+  <a href="/">← Назад</a>
+</body>
+</html>
