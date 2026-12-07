@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Мой кабинет — TourGor</title>
+        <link rel="stylesheet" href="/static/css/client.css">
+        <script type="module" src="/static/js/account.js"></script>
+    </head>
+    <body>
+        {{if eq .User.Role "client"}}
+            {{template "siteHeader" .}}
+        {{else}}
+            {{template "staffHeader" .}}
+        {{end}}
+        <main id="main" tabindex="-1">
+            <h1>Мой кабинет</h1>
+            <p id="status" role="status" aria-live="polite"></p>
+            <nav aria-label="Разделы кабинета">
+                <a href="#account">Профиль</a>
+                {{if eq .User.Role "client"}}
+                    ·
+                    <a href="#passengers">Пассажиры и документы</a>
+                    ·
+                    <a href="#orders">Заявки</a>
+                {{end}}
+            </nav>
+            <section id="account">
+                <h2>Личные данные</h2>
+                <p id="accountEmail"></p>
+                <form id="profileForm" class="filter-panel">
+                    <label>
+                        Полное имя
+                        <input name="full_name" autocomplete="name" minlength="2" maxlength="120" required>
+                    </label>
+                    <label>
+                        Телефон
+                        <input name="phone" type="tel" autocomplete="tel" maxlength="40">
+                    </label>
+                    <button>Сохранить профиль</button>
+                    <p class="wide" id="profileStatus" role="status"></p>
+                </form>
+                <h3>Смена пароля</h3>
+                <form id="passwordForm" class="filter-panel" method="post" action="/api/v1/me/password">
+                    <label>
+                        Текущий пароль
+                        <input name="current_password" type="password" autocomplete="current-password" required>
+                    </label>
+                    <label>
+                        Новый пароль
+                        <input name="new_password" type="password" autocomplete="new-password" minlength="12" required>
+                    </label>
+                    <label>
+                        Повтор нового пароля
+                        <input name="confirmation" type="password" autocomplete="new-password" minlength="12" required>
+                    </label>
+                    <button>Изменить пароль</button>
+                    <p class="wide" id="passwordStatus" role="status">Минимум 12 символов, максимум 72 байта UTF-8. Все прежние сессии будут отозваны.</p>
+                </form>
+            </section>
+            {{if eq .User.Role "client"}}
+                <section id="passengers">
+                    <h2>Пассажиры и документы</h2>
+                    <p>Данные участников сохраняются снимком в заявке. Правка пассажира не изменяет историю поездки.</p>
+                    <button id="addPerson">Добавить пассажира</button>
+                    <div id="people">
+                    </div>
+                </section>
+                <section id="orders">
+                    <h2>Мои заявки</h2>
+                    <p>Pending не удерживает места. Подтверждение выполняет менеджер.</p>
+                    <div id="bookings">
+                    </div>
+                    <nav class="pagination" aria-label="Страницы заявок">
+                        <button id="previous">Назад</button>
+                        <span id="pageLabel"></span>
+                        <button id="next">Далее</button>
+                    </nav>
+                </section>
+                <dialog id="personDialog" aria-labelledby="personTitle">
+                    <h2 id="personTitle">Пассажир</h2>
+                    <form id="personForm">
+                        <label>
+                            Полное имя
+                            <input name="full_name" minlength="2" maxlength="120" required>
+                        </label>
+                        <label>
+                            Дата рождения
+                            <input name="birth_date" type="date" required>
+                        </label>
+                        <label>
+                            Гражданство
+                            <input name="citizenship" maxlength="80" required>
+                        </label>
+                        <p id="personStatus" role="status"></p>
+                        <button>Сохранить</button>
+                        <button type="button" data-close>Закрыть</button>
+                    </form>
+                </dialog>
+                <dialog id="documentsDialog" aria-labelledby="documentsTitle">
+                    <h2 id="documentsTitle">Документы</h2>
+                    <p id="documentLimits"></p>
+                    <p id="documentStatus" role="status" aria-live="polite"></p>
+                    <div id="documents">
+                    </div>
+                    <form id="documentForm">
+                        <label>
+                            Тип документа
+                            <select name="doc_type">
+                                <option value="passport">Паспорт</option>
+                                <option value="international_passport">Заграничный паспорт</option>
+                                <option value="other">Другой документ</option>
+                            </select>
+                        </label>
+                        <label>
+                            PDF, JPEG или PNG
+                            <input name="document" type="file" accept=".pdf,.jpg,.jpeg,.png" aria-describedby="documentLimits" required>
+                        </label>
+                        <button>Загрузить документ</button>
+                    </form>
+                    <button type="button" data-close>Закрыть</button>
+                </dialog>
+                <dialog id="bookingDialog" aria-labelledby="bookingTitle">
+                    <h2 id="bookingTitle">Заявка</h2>
+                    <div id="bookingDetails">
+                    </div>
+                    <p id="bookingStatus" role="status"></p>
+                    <button id="cancelBooking">Отменить заявку</button>
+                    <button type="button" data-close>Закрыть</button>
+                </dialog>
+            {{end}}
+        </main>
+        {{template "siteFooter" .}}
+    </body>
+</html>

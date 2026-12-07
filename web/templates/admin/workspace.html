@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Управление — TourGor</title>
+        <link rel="stylesheet" href="/static/css/staff.css">
+        <script type="module" src="/static/js/admin-workspace.js"></script>
+    </head>
+    <body>
+        {{template "staffHeader" .}}
+        <main id="main" tabindex="-1" data-role="{{.User.Role}}">
+            <h1 id="pageTitle">Управление</h1>
+            <p id="status" role="status" aria-live="polite"></p>
+            <form id="filters">
+                <label id="searchLabel">
+                    Поиск
+                    <input type="search" name="q" maxlength="200">
+                </label>
+                <button>Найти</button>
+                <button type="button" id="createStaff" hidden>Создать сотрудника</button>
+                <button type="button" id="createTour">Создать тур</button>
+            </form>
+            <div id="results">
+            </div>
+            <nav aria-label="Страницы">
+                <button id="previous">Назад</button>
+                <span id="pagination"></span>
+                <button id="next">Далее</button>
+            </nav>
+            <dialog id="editor" aria-labelledby="editorTitle">
+                <h2 id="editorTitle"></h2>
+                <form id="editForm">
+                    <div id="fields">
+                    </div>
+                    <p id="editError" role="alert"></p>
+                    <button id="save">Сохранить</button>
+                    <button type="button" id="closeEditor">Закрыть</button>
+                </form>
+            </dialog>
+            <dialog id="departures" aria-labelledby="departureTitle">
+                <h2 id="departureTitle">Выезды</h2>
+                <p>Цена изменяется только для новых заявок. Даты выезда с заявками менять нельзя. Архивация не отменяет заявки.</p>
+                <p id="departureStatus" role="status"></p>
+                <div id="departureRows">
+                </div>
+                <button id="createDeparture">Добавить выезд</button>
+                <button id="closeDepartures">Закрыть</button>
+            </dialog>
+        </main>
+    </body>
+</html>

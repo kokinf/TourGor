@@ -1,0 +1,26 @@
+@import url("/static/css/tokens.css");
+@import url("/static/css/components.css");
+
+@font-face {
+  font-family: "Golos Text";
+  src: url("/static/fonts/GolosText.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+
+
+h1, h2, h3, label, li { overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--background);
+  font: 16px/1.5 "Golos Text", system-ui, sans-serif;
+}

@@ -1,0 +1,4839 @@
+openapi: 3.1.0
+info:
+    description: "TourGor demo JSON API: 46 implemented /api/v1 operations with role, ownership and CSRF checks. Intended for local Compose demonstration with demonstration data. JSON bodies <=1 MiB; dates Europe/Moscow, timestamps UTC; integer RUB kopecks. Mutations require synchronizer CSRF and same-origin; role and ownership checked separately. No payments, external integrations, email reset or manager-created client bookings."
+    title: TourGor API
+    version: 1.0.0-development
+servers:
+    - url: /api/v1
+security:
+    - ProductionSession: []
+    - LocalSession: []
+paths:
+    /admin/audit:
+        get:
+            description: ""
+            operationId: listAudit
+            parameters:
+                - description: Exact safe action identifier
+                  in: query
+                  name: action
+                  required: false
+                  schema:
+                    type: string
+                - description: ""
+                  in: query
+                  name: page
+                  required: false
+                  schema:
+                    default: 1
+                    maximum: 1000000
+                    minimum: 1
+                    type: integer
+                - description: ""
+                  in: query
+                  name: page_size
+                  required: false
+                  schema:
+                    default: 20
+                    maximum: 100
+                    minimum: 1
+                    type: integer
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AuditList'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Просмотреть аудит
+            x-roles:
+                - admin
+    /admin/departures:
+        post:
+            description: Publication is blocked with 409 legacy_reconciliation_required until affected future legacy confirmed bookings have been verified through the CLI reconciliation procedure.
+            operationId: createDeparture
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DepartureCreate'
+                required: true
+            responses:
+                "201":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Departure'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Создать выезд
+            x-roles:
+                - admin
+    /admin/departures/{id}:
+        patch:
+            description: Publication is blocked with 409 legacy_reconciliation_required until affected future legacy confirmed bookings have been verified through the CLI reconciliation procedure.
+            operationId: patchDeparture
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeparturePatch'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Departure'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Изменить выезд
+            x-roles:
+                - admin
+    /admin/departures/{id}/archive:
+        post:
+            description: Exclude from new bookings without cancelling existing history. No physical deletion.
+            operationId: archiveDeparture
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            responses:
+                "204":
+                    description: Success; no response body
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Архивировать выезд
+            x-roles:
+                - admin
+    /admin/tours:
+        post:
+            description: ""
+            operationId: createProduct
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ProductCreate'
+                required: true
+            responses:
+                "201":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Product'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Создать тур
+            x-roles:
+                - admin
+    /admin/tours/{id}:
+        patch:
+            description: ""
+            operationId: patchProduct
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ProductPatch'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Product'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Изменить тур
+            x-roles:
+                - admin
+    /admin/tours/{id}/archive:
+        post:
+            description: Exclude from new bookings without cancelling existing history. No physical deletion.
+            operationId: archiveProduct
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            responses:
+                "204":
+                    description: Success; no response body
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Архивировать тур
+            x-roles:
+                - admin
+    /admin/users:
+        post:
+            operationId: createStaffAccount
+            summary: Создать менеджера или администратора
+            description: Admin-only staff creation with shared password policy and normalized unique email. Account and attributed staff.created audit event commit atomically. Does not change the creator's session or grant documents.read_all.
+            x-roles: [admin]
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                required: true
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/StaffCreate'
+            responses:
+                "201":
+                    description: Active staff account created
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Account'
+                "400":
+                    $ref: '#/components/responses/InvalidJSON'
+                "401":
+                    $ref: '#/components/responses/Unauthenticated'
+                "403":
+                    $ref: '#/components/responses/CSRFInvalid'
+                "409":
+                    description: email_taken — normalized email already exists
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                "413":
+                    $ref: '#/components/responses/TooLarge'
+                "415":
+                    $ref: '#/components/responses/UnsupportedType'
+                "422":
+                    $ref: '#/components/responses/Validation'
+                "500":
+                    description: Safe internal error; creation is rolled back on audit failure
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+        get:
+            description: ""
+            operationId: listAccounts
+            parameters:
+                - description: ""
+                  in: query
+                  name: q
+                  required: false
+                  schema:
+                    type: string
+                - description: ""
+                  in: query
+                  name: page
+                  required: false
+                  schema:
+                    default: 1
+                    maximum: 1000000
+                    minimum: 1
+                    type: integer
+                - description: ""
+                  in: query
+                  name: page_size
+                  required: false
+                  schema:
+                    default: 20
+                    maximum: 100
+                    minimum: 1
+                    type: integer
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AccountList'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Просмотреть пользователей
+            x-roles:
+                - admin
+    /admin/users/{id}:
+        patch:
+            description: Role/block only; no physical deletion. Transactional last active administrator protection (409 last_admin). Real role/active change revokes old sessions; leaving admin revokes documents.read_all. Permission grant only through CLI.
+            operationId: patchAccount
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/AccountPatch'
+                required: true
+            responses:
+                "204":
+                    description: Success; no response body
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Изменить роль или блокировку
+            x-roles:
+                - admin
+    /auth/login:
+        post:
+            description: Verifies bcrypt, atomically revokes the browser's preceding session and creates a new 24-hour session. Cookie is a random base64url token; only its SHA-256 hash is stored. Fetch /csrf again after login. Failed credentials share one external error; database failures return 503. Five failures per normalized email+IP and 50 attempts/IP per 15 minutes; in-flight attempts reserve a slot and release it on success or service failure.
+            operationId: login
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            additionalProperties: false
+                            properties:
+                                email:
+                                    type: string
+                                password:
+                                    type: string
+                                return_to:
+                                    description: Optional internal /, /tours, /profile or /tour/UUID route. Invalid targets are ignored in favour of the role's default route.
+                                    type: string
+                            required:
+                                - email
+                                - password
+                            type: object
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                properties:
+                                    full_name:
+                                        type: string
+                                    redirect:
+                                        type: string
+                                    role:
+                                        enum:
+                                            - client
+                                            - manager
+                                            - admin
+                                    user:
+                                        $ref: '#/components/schemas/User'
+                                required:
+                                    - user
+                                    - role
+                                    - full_name
+                                    - redirect
+                                type: object
+                    description: Authenticated; new HttpOnly cookie. No session token, hash or CSRF secret in JSON.
+                "400":
+                    $ref: '#/components/responses/InvalidJSON'
+                "401":
+                    $ref: '#/components/responses/Unauthenticated'
+                "403":
+                    $ref: '#/components/responses/CSRFInvalid'
+                "413":
+                    $ref: '#/components/responses/TooLarge'
+                "415":
+                    $ref: '#/components/responses/UnsupportedType'
+                "429":
+                    $ref: '#/components/responses/RateLimited'
+                "503":
+                    $ref: '#/components/responses/Unavailable'
+            summary: Войти
+    /auth/logout:
+        post:
+            description: Revokes the current authenticated session and deletes the cookie with matching flags. GET /logout does not log out. Expired/revoked/absent authentication returns 401.
+            operationId: logout
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            responses:
+                "204":
+                    description: Current session revoked; cookie removed.
+                "401":
+                    $ref: '#/components/responses/Unauthenticated'
+                "403":
+                    $ref: '#/components/responses/CSRFInvalid'
+                "413":
+                    $ref: '#/components/responses/TooLarge'
+                "503":
+                    $ref: '#/components/responses/Unavailable'
+            summary: Выйти
+    /auth/register:
+        post:
+            description: Creates only client. Only guests may register; authenticated users receive 403 forbidden. Unknown fields, including role, are rejected. Email is trimmed and lowercased; database uniqueness uses the same policy.
+            operationId: registerClient
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            additionalProperties: false
+                            properties:
+                                email:
+                                    description: Email address; surrounding Unicode whitespace is trimmed.
+                                    maxLength: 254
+                                    type: string
+                                full_name:
+                                    maxLength: 120
+                                    minLength: 2
+                                    type: string
+                                password:
+                                    $ref: '#/components/schemas/NewPassword'
+                            required:
+                                - full_name
+                                - email
+                                - password
+                            type: object
+                required: true
+            responses:
+                "201":
+                    content:
+                        application/json:
+                            schema:
+                                properties:
+                                    message:
+                                        type: string
+                                    redirect:
+                                        const: /auth
+                                    success:
+                                        const: true
+                                required:
+                                    - success
+                                    - message
+                                    - redirect
+                                type: object
+                    description: Client created; sign in separately. Registration does not copy a password to a browser draft.
+                "400":
+                    $ref: '#/components/responses/InvalidJSON'
+                "403":
+                    $ref: '#/components/responses/CSRFInvalid'
+                "409":
+                    $ref: '#/components/responses/EmailTaken'
+                "413":
+                    $ref: '#/components/responses/TooLarge'
+                "415":
+                    $ref: '#/components/responses/UnsupportedType'
+                "422":
+                    $ref: '#/components/responses/Validation'
+                "429":
+                    $ref: '#/components/responses/RateLimited'
+                "503":
+                    $ref: '#/components/responses/Unavailable'
+            summary: Зарегистрировать клиента
+    /booking-quotes:
+        post:
+            description: TTL 10 minutes; validates active future departure, current availability and unique owned passengers. Does not reserve places.
+            operationId: createQuote
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BookingSelection'
+                required: true
+            responses:
+                "201":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Quote'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Получить серверную сводку
+            x-roles:
+                - client
+    /bookings:
+        get:
+            description: Only own bookings, including historical legacy records.
+            operationId: listOwnBookings
+            parameters:
+                - description: Booking number/client/tour
+                  in: query
+                  name: q
+                  required: false
+                  schema:
+                    type: string
+                - description: ""
+                  in: query
+                  name: status
+                  required: false
+                  schema:
+                    enum:
+                        - pending
+                        - confirmed
+                        - rejected
+                        - cancelled
+                    type: string
+                - description: starts_on >= date_from; optional boundary
+                  in: query
+                  name: date_from
+                  required: false
+                  schema:
+                    format: date
+                    type: string
+                - description: ends_on <= date_to; optional boundary
+                  in: query
+                  name: date_to
+                  required: false
+                  schema:
+                    format: date
+                    type: string
+                - description: ""
+                  in: query
+                  name: page
+                  required: false
+                  schema:
+                    default: 1
+                    maximum: 1000000
+                    minimum: 1
+                    type: integer
+                - description: ""
+                  in: query
+                  name: page_size
+                  required: false
+                  schema:
+                    default: 12
+                    maximum: 48
+                    minimum: 1
+                    type: integer
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BookingList'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Просмотреть свои заявки
+            x-roles:
+                - client
+        post:
+            description: Pending; server snapshots price/title/dates/passengers. UUID key scoped to user+operation+canonical payload, retained >=24h. Successful retry is checked before quote expiry and returns same booking (200), even after quote expiry. Different payload returns idempotency_conflict. New expired or pre-date-snapshot quote returns quote_expired; price_changed or departure_changed returns a fresh quote and requires new explicit consent. Quote and pending do not hold places.
+            operationId: createBooking
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+                - in: header
+                  name: Idempotency-Key
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/BookingCreate'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Booking'
+                    description: Identical successful replay
+                "201":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Booking'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Отправить заявку
+            x-roles:
+                - client
+    /bookings/{id}:
+        get:
+            description: ""
+            operationId: getOwnBooking
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Booking'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Открыть свою заявку
+            x-roles:
+                - client
+    /bookings/{id}/cancel:
+        post:
+            description: Owner or staff, only pending/confirmed before start. Confirmed places returned once in same transaction as status/event. Authorized repeated cancelled is idempotent and adds no event.
+            operationId: cancelOwnBooking
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/TransitionInput'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Booking'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Отменить свою заявку
+            x-roles:
+                - client
+    /csrf:
+        get:
+            description: Returns the current CSRF token; creates a 30-minute anonymous session if needed. No business state changes. Response is private, no-store.
+            operationId: getCSRF
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                additionalProperties: false
+                                properties:
+                                    csrf_token:
+                                        maxLength: 43
+                                        minLength: 43
+                                        type: string
+                                required:
+                                    - csrf_token
+                                type: object
+                    description: CSRF token. Set-Cookie is issued only when creating a session.
+                "413":
+                    $ref: '#/components/responses/TooLarge'
+                "503":
+                    $ref: '#/components/responses/Unavailable'
+            security: []
+            summary: Получить CSRF-токен
+    /documents/{id}:
+        delete:
+            description: Metadata immediately blocks download; persistent cleanup retries disk failures. Worker runs once a minute, failed jobs retry after five minutes.
+            operationId: deleteDocument
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            responses:
+                "204":
+                    description: Success; no response body
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Удалить свой документ
+            x-roles:
+                - client
+    /documents/{id}/download:
+        get:
+            description: Owner, or admin with CLI-issued documents.read_all plus reason (5–500). Manager forbidden. Admin read audited. Deleted/unavailable/foreign object hidden as 404. Missing physical file is a safe dependency error.
+            operationId: downloadDocument
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - description: Mandatory for administrative read; never a password or document content
+                  in: query
+                  name: reason
+                  required: false
+                  schema:
+                    maxLength: 500
+                    minLength: 5
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/pdf:
+                            schema:
+                                format: binary
+                                type: string
+                        image/jpeg:
+                            schema:
+                                format: binary
+                                type: string
+                        image/png:
+                            schema:
+                                format: binary
+                                type: string
+                    description: Private attachment
+                    headers:
+                        Cache-Control:
+                            schema:
+                                const: private, no-store
+                        Content-Disposition:
+                            description: attachment; safe original filename
+                            schema:
+                                type: string
+                        X-Content-Type-Options:
+                            schema:
+                                const: nosniff
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Скачать приватный документ
+            x-roles:
+                - client
+                - admin
+    /me:
+        get:
+            description: Own safe profile for client, manager or admin; private, no-store.
+            operationId: getMe
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/User'
+                    description: Own profile
+                "401":
+                    $ref: '#/components/responses/Unauthenticated'
+                "503":
+                    $ref: '#/components/responses/Unavailable'
+            summary: Получить свой профиль
+        patch:
+            description: ""
+            operationId: patchProfile
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ProfilePatch'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/User'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Изменить свой профиль
+            x-roles:
+                - client
+                - manager
+                - admin
+    /me/password:
+        post:
+            description: All authenticated roles may change their own password. Verifies the current hash, atomically updates the hash, revokes every old session, and creates a fresh session/CSRF for this browser. Concurrent credential changes abort the operation. Current-password errors return 422 and do not revoke sessions.
+            operationId: changePassword
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            additionalProperties: false
+                            properties:
+                                current_password:
+                                    type: string
+                                new_password:
+                                    $ref: '#/components/schemas/NewPassword'
+                            required:
+                                - current_password
+                                - new_password
+                            type: object
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                properties:
+                                    success:
+                                        const: true
+                                required:
+                                    - success
+                                type: object
+                    description: Password changed; cookie rotated. Fetch /csrf again before the next mutation.
+                "400":
+                    $ref: '#/components/responses/InvalidJSON'
+                "401":
+                    $ref: '#/components/responses/Unauthenticated'
+                "403":
+                    $ref: '#/components/responses/CSRFInvalid'
+                "413":
+                    $ref: '#/components/responses/TooLarge'
+                "415":
+                    $ref: '#/components/responses/UnsupportedType'
+                "422":
+                    $ref: '#/components/responses/Validation'
+                "503":
+                    $ref: '#/components/responses/Unavailable'
+            summary: Сменить свой пароль
+    /passengers:
+        get:
+            description: All own non-deleted passengers; items is never null.
+            operationId: listPassengers
+            parameters: []
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/PassengerList'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Просмотреть своих пассажиров
+            x-roles:
+                - client
+        post:
+            description: ""
+            operationId: createPassenger
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/PassengerCreate'
+                required: true
+            responses:
+                "201":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Passenger'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Добавить пассажира
+            x-roles:
+                - client
+    /passengers/{id}:
+        delete:
+            description: Soft deletion. Future pending/confirmed booking participation returns 409 passenger_in_booking. Documents close immediately and enter physical cleanup.
+            operationId: deletePassenger
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            responses:
+                "204":
+                    description: Success; no response body
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Удалить пассажира
+            x-roles:
+                - client
+        patch:
+            description: Only own active passenger. Birth date is not in the future. Historical booking snapshots do not change.
+            operationId: patchPassenger
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/PassengerPatch'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Passenger'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Изменить пассажира
+            x-roles:
+                - client
+    /passengers/{id}/documents:
+        get:
+            description: ""
+            operationId: listDocuments
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DocumentList'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Просмотреть документы пассажира
+            x-roles:
+                - client
+        post:
+            description: PDF/JPEG/PNG, default <=10 MiB/file and <=10 active files/passenger. Real format, extension and filename are checked. Not an antivirus. Staged file plus persistent cleanup intent; storage key never returned.
+            operationId: uploadDocument
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - description: Required unless current token is supplied as multipart csrf_token.
+                  in: header
+                  name: X-CSRF-Token
+                  required: false
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    multipart/form-data:
+                        schema:
+                            additionalProperties: false
+                            properties:
+                                csrf_token:
+                                    type: string
+                                doc_type:
+                                    enum:
+                                        - passport
+                                        - international_passport
+                                        - other
+                                    type: string
+                                document:
+                                    format: binary
+                                    maxLength: 1.048576e+07
+                                    type: string
+                            required:
+                                - doc_type
+                                - document
+                            type: object
+                required: true
+            responses:
+                "201":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Document'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Загрузить приватный документ
+            x-roles:
+                - client
+    /staff/bookings:
+        get:
+            description: Staff shared queue, no manager assignment.
+            operationId: listStaffBookings
+            parameters:
+                - description: Booking number/client/tour
+                  in: query
+                  name: q
+                  required: false
+                  schema:
+                    type: string
+                - description: ""
+                  in: query
+                  name: status
+                  required: false
+                  schema:
+                    enum:
+                        - pending
+                        - confirmed
+                        - rejected
+                        - cancelled
+                    type: string
+                - description: starts_on >= date_from; optional boundary
+                  in: query
+                  name: date_from
+                  required: false
+                  schema:
+                    format: date
+                    type: string
+                - description: ends_on <= date_to; optional boundary
+                  in: query
+                  name: date_to
+                  required: false
+                  schema:
+                    format: date
+                    type: string
+                - description: ""
+                  in: query
+                  name: page
+                  required: false
+                  schema:
+                    default: 1
+                    maximum: 1000000
+                    minimum: 1
+                    type: integer
+                - description: ""
+                  in: query
+                  name: page_size
+                  required: false
+                  schema:
+                    default: 20
+                    maximum: 100
+                    minimum: 1
+                    type: integer
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/BookingList'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Просмотреть общую очередь
+            x-roles:
+                - manager
+                - admin
+    /staff/bookings/{id}:
+        get:
+            description: ""
+            operationId: getStaffBooking
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Booking'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Открыть рабочую заявку
+            x-roles:
+                - manager
+                - admin
+    /staff/bookings/{id}/cancel:
+        post:
+            description: Owner or staff, only pending/confirmed before start. Confirmed places returned once in same transaction as status/event. Authorized repeated cancelled is idempotent and adds no event.
+            operationId: cancelStaffBooking
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ReasonInput'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Booking'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Отменить рабочую заявку
+            x-roles:
+                - manager
+                - admin
+    /staff/bookings/{id}/confirm:
+        post:
+            description: Atomic place/status/event transaction. Pending only; repeated confirmed is idempotent. Reject/cancelled cannot be reopened. Legacy confirm is 409 legacy_requires_recreation. After start confirm/cancel forbidden.
+            operationId: confirmBooking
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/TransitionInput'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Booking'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Подтвердить места
+            x-roles:
+                - manager
+                - admin
+    /staff/bookings/{id}/reject:
+        post:
+            description: Atomic place/status/event transaction. Pending only; repeated confirmed is idempotent. Reject/cancelled cannot be reopened. Legacy confirm is 409 legacy_requires_recreation. After start confirm/cancel forbidden.
+            operationId: rejectBooking
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ReasonInput'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Booking'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Отклонить заявку
+            x-roles:
+                - manager
+                - admin
+    /staff/tours:
+        get:
+            description: Read-only service catalog includes inactive tours; page_size default12/max48. Departures matching filters determine minimum price, or zero when absent.
+            operationId: listStaffTours
+            parameters:
+                - description: ""
+                  in: query
+                  name: q
+                  required: false
+                  schema:
+                    type: string
+                - description: ""
+                  in: query
+                  name: type
+                  required: false
+                  schema:
+                    enum:
+                        - beach
+                        - excursion
+                        - ski
+                    type: string
+                - description: starts_on >= date_from; optional boundary
+                  in: query
+                  name: date_from
+                  required: false
+                  schema:
+                    format: date
+                    type: string
+                - description: ends_on <= date_to; optional boundary
+                  in: query
+                  name: date_to
+                  required: false
+                  schema:
+                    format: date
+                    type: string
+                - description: ""
+                  in: query
+                  name: min_price_minor
+                  required: false
+                  schema:
+                    maximum: 10000000000
+                    minimum: 0
+                    type: integer
+                - description: ""
+                  in: query
+                  name: max_price_minor
+                  required: false
+                  schema:
+                    maximum: 10000000000
+                    minimum: 0
+                    type: integer
+                - description: Current availability; pending does not hold places
+                  in: query
+                  name: travelers
+                  required: false
+                  schema:
+                    maximum: 10
+                    minimum: 1
+                    type: integer
+                - description: ""
+                  in: query
+                  name: sort
+                  required: false
+                  schema:
+                    default: departure_asc
+                    enum:
+                        - price_asc
+                        - price_desc
+                        - departure_asc
+                    type: string
+                - description: ""
+                  in: query
+                  name: page
+                  required: false
+                  schema:
+                    default: 1
+                    maximum: 1000000
+                    minimum: 1
+                    type: integer
+                - description: ""
+                  in: query
+                  name: page_size
+                  required: false
+                  schema:
+                    default: 12
+                    maximum: 48
+                    minimum: 1
+                    type: integer
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ProductList'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Просмотреть служебный каталог
+            x-roles:
+                - manager
+                - admin
+        post:
+            description: ""
+            operationId: createStaffTour
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ProductCreate'
+                required: true
+            responses:
+                "201":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Product'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Создать тур
+            x-roles:
+                - manager
+                - admin
+    /staff/tours/{id}/departures:
+        get:
+            description: Includes past/inactive departures for the specified tour.
+            operationId: listStaffDepartures
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DepartureList'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Просмотреть служебные выезды
+            x-roles:
+                - manager
+                - admin
+    /tours:
+        get:
+            description: Active tours with matching active departures that have not started. Minimum price and first departure are computed from matching departures; stable UUID tie-break. Dates use Europe/Moscow.
+            operationId: listTours
+            parameters:
+                - description: ""
+                  in: query
+                  name: q
+                  required: false
+                  schema:
+                    type: string
+                - description: ""
+                  in: query
+                  name: type
+                  required: false
+                  schema:
+                    enum:
+                        - beach
+                        - excursion
+                        - ski
+                    type: string
+                - description: starts_on >= date_from; optional boundary
+                  in: query
+                  name: date_from
+                  required: false
+                  schema:
+                    format: date
+                    type: string
+                - description: ends_on <= date_to; optional boundary
+                  in: query
+                  name: date_to
+                  required: false
+                  schema:
+                    format: date
+                    type: string
+                - description: ""
+                  in: query
+                  name: min_price_minor
+                  required: false
+                  schema:
+                    maximum: 10000000000
+                    minimum: 0
+                    type: integer
+                - description: ""
+                  in: query
+                  name: max_price_minor
+                  required: false
+                  schema:
+                    maximum: 10000000000
+                    minimum: 0
+                    type: integer
+                - description: Current availability; pending does not hold places
+                  in: query
+                  name: travelers
+                  required: false
+                  schema:
+                    maximum: 10
+                    minimum: 1
+                    type: integer
+                - description: ""
+                  in: query
+                  name: sort
+                  required: false
+                  schema:
+                    default: departure_asc
+                    enum:
+                        - price_asc
+                        - price_desc
+                        - departure_asc
+                    type: string
+                - description: ""
+                  in: query
+                  name: page
+                  required: false
+                  schema:
+                    default: 1
+                    maximum: 1000000
+                    minimum: 1
+                    type: integer
+                - description: ""
+                  in: query
+                  name: page_size
+                  required: false
+                  schema:
+                    default: 12
+                    maximum: 48
+                    minimum: 1
+                    type: integer
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ProductList'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            security: []
+            summary: Найти опубликованные туры
+    /tours/{id}:
+        get:
+            description: Active product with at least one future active departure; otherwise 404.
+            operationId: getTour
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Product'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            security: []
+            summary: Открыть опубликованный тур
+    /tours/{id}/departures:
+        get:
+            description: All published future active departures, ordered by start and ID.
+            operationId: listDepartures
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/DepartureList'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            security: []
+            summary: Просмотреть опубликованные выезды
+    /staff/tours/{id}:
+        patch:
+            description: ""
+            operationId: patchStaffTour
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ProductPatch'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Product'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Изменить тур
+            x-roles:
+                - manager
+                - admin
+    /staff/departures:
+        post:
+            description: Publication is blocked with 409 legacy_reconciliation_required until affected future legacy confirmed bookings have been verified through the CLI reconciliation procedure.
+            operationId: createStaffDeparture
+            parameters:
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DepartureCreate'
+                required: true
+            responses:
+                "201":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Departure'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Создать выезд
+            x-roles:
+                - manager
+                - admin
+    /staff/departures/{id}:
+        patch:
+            description: Publication is blocked with 409 legacy_reconciliation_required until affected future legacy confirmed bookings have been verified through the CLI reconciliation procedure.
+            operationId: patchStaffDeparture
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DeparturePatch'
+                required: true
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Departure'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Изменить выезд
+            x-roles:
+                - manager
+                - admin
+    /staff/clients:
+        get:
+            description: ""
+            operationId: listClients
+            parameters:
+                - description: ""
+                  in: query
+                  name: q
+                  required: false
+                  schema:
+                    type: string
+                - description: ""
+                  in: query
+                  name: page
+                  required: false
+                  schema:
+                    default: 1
+                    maximum: 1000000
+                    minimum: 1
+                    type: integer
+                - description: ""
+                  in: query
+                  name: page_size
+                  required: false
+                  schema:
+                    default: 20
+                    maximum: 100
+                    minimum: 1
+                    type: integer
+            responses:
+                "200":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AccountList'
+                    description: Success
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Просмотреть пользователей
+            x-roles:
+                - manager
+                - admin
+    /staff/clients/{id}:
+        patch:
+            description: Staff may edit only full_name, phone and is_active of client accounts. Staff targets return 404. Role/email/password are rejected. Blocking revokes sessions; update and audit are atomic.
+            operationId: patchClient
+            parameters:
+                - in: path
+                  name: id
+                  required: true
+                  schema:
+                    format: uuid
+                    type: string
+                - $ref: '#/components/parameters/CSRF'
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ClientPatch'
+                required: true
+            responses:
+                "204":
+                    description: Success; no response body
+                "400":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Malformed request, unknown or read-only field; invalid UUID
+                "401":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Missing, expired or revoked session
+                "403":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Role or CSRF/Origin forbidden
+                "404":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Object absent or not accessible to actor
+                "409":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: State conflict; inspect error.code
+                "413":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Body/file exceeds limit
+                "415":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Unsupported request or file media type
+                "422":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Semantic validation; inspect error.fields
+                "500":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Safe internal error
+                "503":
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Error'
+                    description: Dependency unavailable
+            summary: Изменить профиль или блокировку клиента
+            x-roles:
+                - manager
+                - admin
+
+components:
+    parameters:
+        CSRF:
+            description: Current token from GET /csrf, bound to the session. If Origin is present it must match APP_ORIGIN. Cross-site requests are rejected.
+            in: header
+            name: X-CSRF-Token
+            required: true
+            schema:
+                maxLength: 43
+                minLength: 43
+                type: string
+    responses:
+        CSRFInvalid:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error'
+            description: 403 csrf_invalid; missing/foreign token or inadmissible Origin
+        EmailTaken:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error'
+            description: 409 email_taken; normalized email is already used by any role
+        InvalidJSON:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error'
+            description: 400 invalid_json; malformed, extra fields or trailing JSON
+        RateLimited:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error'
+            description: 429 rate_limited; limiter is bounded to 10000 TTL entries and resets on process restart
+            headers:
+                Retry-After:
+                    description: Seconds before retry
+                    schema:
+                        minimum: 1
+                        type: integer
+        TooLarge:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error'
+            description: 413 body_too_large; JSON body exceeds 1 MiB
+        Unauthenticated:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error'
+            description: 401 unauthenticated; invalid credentials or expired/revoked/absent session
+        Unavailable:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error'
+            description: 503 service_unavailable; safe database/service failure
+        UnsupportedType:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error'
+            description: 415 unsupported_media_type; JSON required
+        Validation:
+            content:
+                application/json:
+                    schema:
+                        $ref: '#/components/schemas/Error'
+            description: 422 validation_error; field errors, including current/new password
+    schemas:
+
+        ClientPatch:
+            type: object
+            additionalProperties: false
+            properties:
+                full_name:
+                    type: string
+                    minLength: 2
+                    maxLength: 120
+                phone:
+                    type: string
+                    maxLength: 40
+                is_active:
+                    type: boolean
+        StaffCreate:
+            type: object
+            additionalProperties: false
+            required: [full_name, email, password, role]
+            properties:
+                full_name:
+                    type: string
+                    minLength: 2
+                    maxLength: 120
+                email:
+                    type: string
+                    format: email
+                    maxLength: 254
+                password:
+                    type: string
+                    writeOnly: true
+                    minLength: 12
+                    description: Maximum 72 UTF-8 bytes, without truncation. Never returned or logged.
+                role:
+                    type: string
+                    enum: [manager, admin]
+        Account:
+            additionalProperties: false
+            properties:
+                email:
+                    type: string
+                full_name:
+                    type: string
+                id:
+                    format: uuid
+                    type: string
+                is_active:
+                    type: boolean
+                phone:
+                    anyOf:
+                        - type: string
+                        - type: "null"
+                role:
+                    enum:
+                        - client
+                        - manager
+                        - admin
+                    type: string
+            required:
+                - id
+                - email
+                - full_name
+                - phone
+                - role
+                - is_active
+            type: object
+        AccountList:
+            additionalProperties: false
+            properties:
+                items:
+                    items:
+                        $ref: '#/components/schemas/Account'
+                    type: array
+                pagination:
+                    $ref: '#/components/schemas/Pagination'
+            required:
+                - items
+                - pagination
+            type: object
+        AccountPatch:
+            additionalProperties: false
+            properties:
+                is_active:
+                    type: boolean
+                role:
+                    enum:
+                        - client
+                        - manager
+                        - admin
+                    type: string
+            required: []
+            type: object
+        Audit:
+            additionalProperties: false
+            properties:
+                action:
+                    type: string
+                actor_id:
+                    anyOf:
+                        - format: uuid
+                          type: string
+                        - type: "null"
+                created_at:
+                    format: date-time
+                    type: string
+                entity_id:
+                    anyOf:
+                        - format: uuid
+                          type: string
+                        - type: "null"
+                entity_type:
+                    type: string
+                id:
+                    format: uuid
+                    type: string
+                reason:
+                    anyOf:
+                        - type: string
+                        - type: "null"
+                request_id:
+                    anyOf:
+                        - type: string
+                        - type: "null"
+                summary:
+                    additionalProperties: true
+                    type: object
+            required:
+                - id
+                - actor_id
+                - action
+                - entity_type
+                - entity_id
+                - summary
+                - reason
+                - request_id
+                - created_at
+            type: object
+        AuditList:
+            additionalProperties: false
+            properties:
+                items:
+                    items:
+                        $ref: '#/components/schemas/Audit'
+                    type: array
+                pagination:
+                    $ref: '#/components/schemas/Pagination'
+            required:
+                - items
+                - pagination
+            type: object
+        Booking:
+            additionalProperties: false
+            description: Legacy price/departure may be null; never inferred from current price. Lists return empty passenger/event arrays; staff lists add client_name. Client lists omit staff contact fields; detail loads snapshots/history. Staff detail adds client contact; no documents or credential hashes.
+            properties:
+                adults:
+                    maximum: 10
+                    minimum: 1
+                    type: integer
+                children:
+                    maximum: 9
+                    minimum: 0
+                    type: integer
+                client_email:
+                    type: string
+                client_name:
+                    type: string
+                client_phone:
+                    anyOf:
+                        - type: string
+                        - type: "null"
+                created_at:
+                    format: date-time
+                    type: string
+                currency:
+                    anyOf:
+                        - const: RUB
+                          type: string
+                        - type: "null"
+                departure_id:
+                    anyOf:
+                        - format: uuid
+                          type: string
+                        - type: "null"
+                ends_on:
+                    format: date
+                    type: string
+                events:
+                    items:
+                        $ref: '#/components/schemas/BookingEvent'
+                    type: array
+                id:
+                    format: uuid
+                    type: string
+                is_legacy:
+                    type: boolean
+                passengers:
+                    items:
+                        $ref: '#/components/schemas/Passenger'
+                    type: array
+                public_number:
+                    minimum: 1
+                    type: integer
+                starts_on:
+                    format: date
+                    type: string
+                status:
+                    enum:
+                        - pending
+                        - confirmed
+                        - rejected
+                        - cancelled
+                    type: string
+                total_price_minor:
+                    anyOf:
+                        - maximum: 100000000000
+                          minimum: 1
+                          type: integer
+                        - type: "null"
+                tour_title:
+                    type: string
+                unit_price_minor:
+                    anyOf:
+                        - maximum: 10000000000
+                          minimum: 1
+                          type: integer
+                        - type: "null"
+                user_id:
+                    format: uuid
+                    type: string
+                version:
+                    minimum: 1
+                    type: integer
+            required:
+                - id
+                - public_number
+                - user_id
+                - departure_id
+                - status
+                - adults
+                - children
+                - unit_price_minor
+                - total_price_minor
+                - currency
+                - tour_title
+                - starts_on
+                - ends_on
+                - is_legacy
+                - version
+                - created_at
+                - passengers
+                - events
+            type: object
+        BookingCreate:
+            additionalProperties: false
+            properties:
+                accepted:
+                    const: true
+                    type: boolean
+                adults:
+                    maximum: 10
+                    minimum: 1
+                    type: integer
+                children:
+                    default: 0
+                    maximum: 9
+                    minimum: 0
+                    type: integer
+                departure_id:
+                    format: uuid
+                    type: string
+                passenger_ids:
+                    items:
+                        format: uuid
+                        type: string
+                    maxItems: 10
+                    minItems: 1
+                    type: array
+                    uniqueItems: true
+                quote_id:
+                    format: uuid
+                    type: string
+            required:
+                - departure_id
+                - adults
+                - passenger_ids
+                - quote_id
+                - accepted
+            type: object
+        BookingEvent:
+            additionalProperties: false
+            properties:
+                actor_id:
+                    format: uuid
+                    type: string
+                created_at:
+                    format: date-time
+                    type: string
+                from_status:
+                    anyOf:
+                        - enum:
+                            - pending
+                            - confirmed
+                            - rejected
+                            - cancelled
+                          type: string
+                        - type: "null"
+                id:
+                    format: uuid
+                    type: string
+                reason:
+                    anyOf:
+                        - type: string
+                        - type: "null"
+                to_status:
+                    enum:
+                        - pending
+                        - confirmed
+                        - rejected
+                        - cancelled
+                    type: string
+            required:
+                - id
+                - actor_id
+                - from_status
+                - to_status
+                - reason
+                - created_at
+            type: object
+        BookingList:
+            additionalProperties: false
+            properties:
+                items:
+                    items:
+                        $ref: '#/components/schemas/Booking'
+                    type: array
+                pagination:
+                    $ref: '#/components/schemas/Pagination'
+            required:
+                - items
+                - pagination
+            type: object
+        BookingSelection:
+            additionalProperties: false
+            description: Unique owned active passengers must equal adults+children, total <=10. Quote and pending do not hold places. Business dates use Europe/Moscow.
+            properties:
+                adults:
+                    maximum: 10
+                    minimum: 1
+                    type: integer
+                children:
+                    default: 0
+                    maximum: 9
+                    minimum: 0
+                    type: integer
+                departure_id:
+                    format: uuid
+                    type: string
+                passenger_ids:
+                    items:
+                        format: uuid
+                        type: string
+                    maxItems: 10
+                    minItems: 1
+                    type: array
+                    uniqueItems: true
+            required:
+                - departure_id
+                - adults
+                - passenger_ids
+            type: object
+        Departure:
+            additionalProperties: false
+            properties:
+                available_places:
+                    minimum: 0
+                    type: integer
+                capacity:
+                    maximum: 1000000
+                    minimum: 0
+                    type: integer
+                confirmed_places:
+                    minimum: 0
+                    type: integer
+                currency:
+                    const: RUB
+                    type: string
+                ends_on:
+                    format: date
+                    type: string
+                id:
+                    format: uuid
+                    type: string
+                is_active:
+                    type: boolean
+                starts_on:
+                    format: date
+                    type: string
+                tour_id:
+                    format: uuid
+                    type: string
+                unit_price_minor:
+                    maximum: 10000000000
+                    minimum: 1
+                    type: integer
+                version:
+                    minimum: 1
+                    type: integer
+            required:
+                - id
+                - tour_id
+                - starts_on
+                - ends_on
+                - capacity
+                - confirmed_places
+                - available_places
+                - unit_price_minor
+                - currency
+                - is_active
+                - version
+            type: object
+        DepartureCreate:
+            additionalProperties: false
+            properties:
+                capacity:
+                    maximum: 1000000
+                    minimum: 0
+                    type: integer
+                ends_on:
+                    format: date
+                    type: string
+                is_active:
+                    type: boolean
+                starts_on:
+                    format: date
+                    type: string
+                tour_id:
+                    format: uuid
+                    type: string
+                unit_price_minor:
+                    maximum: 10000000000
+                    minimum: 1
+                    type: integer
+            required:
+                - tour_id
+                - starts_on
+                - ends_on
+                - unit_price_minor
+            type: object
+        DepartureList:
+            additionalProperties: false
+            properties:
+                items:
+                    items:
+                        $ref: '#/components/schemas/Departure'
+                    type: array
+                pagination:
+                    $ref: '#/components/schemas/Pagination'
+            required:
+                - items
+                - pagination
+            type: object
+        DeparturePatch:
+            additionalProperties: false
+            description: Only supplied writable fields change. Supplying version enables optimistic concurrency; stale version returns 409. Tour ID cannot change; dates cannot change after any booking; capacity cannot be below confirmed places.
+            properties:
+                capacity:
+                    maximum: 1000000
+                    minimum: 0
+                    type: integer
+                ends_on:
+                    format: date
+                    type: string
+                is_active:
+                    type: boolean
+                starts_on:
+                    format: date
+                    type: string
+                tour_id:
+                    format: uuid
+                    type: string
+                unit_price_minor:
+                    maximum: 10000000000
+                    minimum: 1
+                    type: integer
+                version:
+                    minimum: 1
+                    type: integer
+            required: []
+            type: object
+        Document:
+            additionalProperties: false
+            properties:
+                doc_type:
+                    enum:
+                        - passport
+                        - international_passport
+                        - other
+                    type: string
+                id:
+                    format: uuid
+                    type: string
+                mime_type:
+                    enum:
+                        - application/pdf
+                        - image/jpeg
+                        - image/png
+                    type: string
+                original_filename:
+                    maxLength: 240
+                    type: string
+                passenger_id:
+                    format: uuid
+                    type: string
+                size_bytes:
+                    maximum: 1.048576e+07
+                    minimum: 1
+                    type: integer
+                uploaded_at:
+                    format: date-time
+                    type: string
+            required:
+                - id
+                - passenger_id
+                - doc_type
+                - original_filename
+                - mime_type
+                - size_bytes
+                - uploaded_at
+            type: object
+        DocumentLimits:
+            additionalProperties: false
+            properties:
+                max_documents:
+                    maximum: 100
+                    minimum: 1
+                    type: integer
+                max_file_bytes:
+                    maximum: 1.048576e+07
+                    minimum: 1
+                    type: integer
+            required:
+                - max_file_bytes
+                - max_documents
+            type: object
+        DocumentList:
+            additionalProperties: false
+            properties:
+                items:
+                    items:
+                        $ref: '#/components/schemas/Document'
+                    type: array
+                limits:
+                    $ref: '#/components/schemas/DocumentLimits'
+                pagination:
+                    $ref: '#/components/schemas/Pagination'
+            required:
+                - items
+                - pagination
+                - limits
+            type: object
+        Error:
+            additionalProperties: false
+            properties:
+                error:
+                    properties:
+                        code:
+                            type: string
+                        fields:
+                            additionalProperties:
+                                type: string
+                            type:
+                                - object
+                                - "null"
+                        message:
+                            type: string
+                        request_id:
+                            format: uuid
+                            type: string
+                    required:
+                        - code
+                        - message
+                        - fields
+                        - request_id
+                    type: object
+                quote:
+                    $ref: '#/components/schemas/Quote'
+            required:
+                - error
+            type: object
+        NewPassword:
+            description: At least 12 Unicode characters and at most 72 UTF-8 bytes. No truncation or punctuation requirements. Never persisted in browser drafts or logged.
+            maxLength: 72
+            minLength: 12
+            type: string
+            x-max-utf8-bytes: 72
+        Pagination:
+            additionalProperties: false
+            properties:
+                page:
+                    minimum: 1
+                    type: integer
+                page_size:
+                    minimum: 1
+                    type: integer
+                total:
+                    minimum: 0
+                    type: integer
+            required:
+                - page
+                - page_size
+                - total
+            type: object
+        Passenger:
+            additionalProperties: false
+            properties:
+                birth_date:
+                    format: date
+                    type: string
+                citizenship:
+                    maxLength: 80
+                    minLength: 1
+                    type: string
+                full_name:
+                    maxLength: 120
+                    minLength: 2
+                    type: string
+                id:
+                    format: uuid
+                    type: string
+            required:
+                - id
+                - full_name
+                - birth_date
+                - citizenship
+            type: object
+        PassengerCreate:
+            additionalProperties: false
+            properties:
+                birth_date:
+                    format: date
+                    type: string
+                citizenship:
+                    maxLength: 80
+                    minLength: 1
+                    type: string
+                full_name:
+                    maxLength: 120
+                    minLength: 2
+                    type: string
+            required:
+                - full_name
+                - birth_date
+                - citizenship
+            type: object
+        PassengerList:
+            additionalProperties: false
+            properties:
+                items:
+                    items:
+                        $ref: '#/components/schemas/Passenger'
+                    type: array
+                pagination:
+                    $ref: '#/components/schemas/Pagination'
+            required:
+                - items
+                - pagination
+            type: object
+        PassengerPatch:
+            additionalProperties: false
+            properties:
+                birth_date:
+                    format: date
+                    type: string
+                citizenship:
+                    maxLength: 80
+                    minLength: 1
+                    type: string
+                full_name:
+                    maxLength: 120
+                    minLength: 2
+                    type: string
+            required: []
+            type: object
+        Product:
+            additionalProperties: false
+            properties:
+                city:
+                    maxLength: 120
+                    type: string
+                country:
+                    maxLength: 200
+                    minLength: 2
+                    type: string
+                currency:
+                    const: RUB
+                    type: string
+                description:
+                    maxLength: 20000
+                    minLength: 2
+                    type: string
+                excluded:
+                    items:
+                        maxLength: 500
+                        minLength: 1
+                        type: string
+                    maxItems: 50
+                    type: array
+                id:
+                    format: uuid
+                    type: string
+                image_url:
+                    description: Empty, local /static/ path or HTTPS URL on server.image_hosts. No server-side fetch.
+                    type: string
+                included:
+                    items:
+                        maxLength: 500
+                        minLength: 1
+                        type: string
+                    maxItems: 50
+                    type: array
+                is_active:
+                    type: boolean
+                min_price_minor:
+                    maximum: 10000000000
+                    minimum: 0
+                    type: integer
+                next_departure_on:
+                    description: Nearest active future departure start among the same filtered matches as min_price_minor. Null when staff filters have no matching departure.
+                    format: date
+                    readOnly: true
+                    type: [string, 'null']
+                title:
+                    maxLength: 200
+                    minLength: 2
+                    type: string
+                tour_type:
+                    enum:
+                        - beach
+                        - excursion
+                        - ski
+                    type: string
+            required:
+                - id
+                - title
+                - description
+                - country
+                - city
+                - tour_type
+                - image_url
+                - included
+                - excluded
+                - is_active
+                - min_price_minor
+                - next_departure_on
+                - currency
+            type: object
+        ProductCreate:
+            additionalProperties: false
+            properties:
+                city:
+                    maxLength: 120
+                    type: string
+                country:
+                    maxLength: 200
+                    minLength: 2
+                    type: string
+                description:
+                    maxLength: 20000
+                    minLength: 2
+                    type: string
+                excluded:
+                    items:
+                        maxLength: 500
+                        minLength: 1
+                        type: string
+                    maxItems: 50
+                    type: array
+                image_url:
+                    description: Empty, local /static/ path or HTTPS URL on server.image_hosts. No server-side fetch.
+                    type: string
+                included:
+                    items:
+                        maxLength: 500
+                        minLength: 1
+                        type: string
+                    maxItems: 50
+                    type: array
+                is_active:
+                    type: boolean
+                title:
+                    maxLength: 200
+                    minLength: 2
+                    type: string
+                tour_type:
+                    enum:
+                        - beach
+                        - excursion
+                        - ski
+                    type: string
+            required:
+                - title
+                - description
+                - country
+                - tour_type
+            type: object
+        ProductList:
+            additionalProperties: false
+            properties:
+                items:
+                    items:
+                        $ref: '#/components/schemas/Product'
+                    type: array
+                pagination:
+                    $ref: '#/components/schemas/Pagination'
+            required:
+                - items
+                - pagination
+            type: object
+        ProductPatch:
+            additionalProperties: false
+            properties:
+                city:
+                    maxLength: 120
+                    type: string
+                country:
+                    maxLength: 200
+                    minLength: 2
+                    type: string
+                description:
+                    maxLength: 20000
+                    minLength: 2
+                    type: string
+                excluded:
+                    items:
+                        maxLength: 500
+                        minLength: 1
+                        type: string
+                    maxItems: 50
+                    type: array
+                image_url:
+                    description: Empty, local /static/ path or HTTPS URL on server.image_hosts. No server-side fetch.
+                    type: string
+                included:
+                    items:
+                        maxLength: 500
+                        minLength: 1
+                        type: string
+                    maxItems: 50
+                    type: array
+                is_active:
+                    type: boolean
+                title:
+                    maxLength: 200
+                    minLength: 2
+                    type: string
+                tour_type:
+                    enum:
+                        - beach
+                        - excursion
+                        - ski
+                    type: string
+            required: []
+            type: object
+        ProfilePatch:
+            additionalProperties: false
+            description: Absent field is preserved; empty phone clears it. Empty name and explicit null are rejected. Email and role cannot change.
+            properties:
+                full_name:
+                    maxLength: 120
+                    minLength: 2
+                    type: string
+                phone:
+                    maxLength: 40
+                    type: string
+            required: []
+            type: object
+        Quote:
+            additionalProperties: false
+            properties:
+                adults:
+                    maximum: 10
+                    minimum: 1
+                    type: integer
+                children:
+                    default: 0
+                    maximum: 9
+                    minimum: 0
+                    type: integer
+                currency:
+                    const: RUB
+                    type: string
+                departure_id:
+                    format: uuid
+                    type: string
+                starts_on:
+                    format: date
+                    type: string
+                ends_on:
+                    format: date
+                    type: string
+                expires_at:
+                    format: date-time
+                    type: string
+                id:
+                    format: uuid
+                    type: string
+                passenger_ids:
+                    items:
+                        format: uuid
+                        type: string
+                    maxItems: 10
+                    minItems: 1
+                    type: array
+                    uniqueItems: true
+                total_price_minor:
+                    maximum: 100000000000
+                    minimum: 1
+                    type: integer
+                travelers:
+                    maximum: 10
+                    minimum: 1
+                    type: integer
+                unit_price_minor:
+                    maximum: 10000000000
+                    minimum: 1
+                    type: integer
+                warning:
+                    type: string
+            required:
+                - id
+                - departure_id
+                - starts_on
+                - ends_on
+                - adults
+                - children
+                - passenger_ids
+                - expires_at
+                - unit_price_minor
+                - total_price_minor
+                - currency
+                - travelers
+                - warning
+            type: object
+        ReasonInput:
+            additionalProperties: false
+            properties:
+                reason:
+                    maxLength: 500
+                    minLength: 5
+                    type: string
+            required:
+                - reason
+            type: object
+        TransitionInput:
+            additionalProperties: false
+            properties:
+                reason:
+                    maxLength: 500
+                    type: string
+            required: []
+            type: object
+        User:
+            additionalProperties: false
+            properties:
+                email:
+                    type: string
+                full_name:
+                    type: string
+                id:
+                    format: uuid
+                    type: string
+                phone:
+                    type:
+                        - string
+                        - "null"
+                role:
+                    enum:
+                        - client
+                        - manager
+                        - admin
+            required:
+                - id
+                - email
+                - full_name
+                - phone
+                - role
+            type: object
+    securitySchemes:
+        LocalSession:
+            description: Explicit loopback HTTP development mode only. Forbidden in production.
+            in: cookie
+            name: tourgor_session
+            type: apiKey
+        ProductionSession:
+            description: HTTPS only; Secure, HttpOnly, SameSite=Lax, Path=/, no Domain. Anonymous sessions are accepted only by pre-authentication endpoints.
+            in: cookie
+            name: __Host-tourgor_session
+            type: apiKey

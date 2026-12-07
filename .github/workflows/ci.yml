@@ -1,0 +1,100 @@
+name: TourGor checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16@sha256:d4c3314b2dd74ff23cd6cd07e4d7e737cb6ef791c22a7cbd744cfbfb4815df72
+        env:
+          POSTGRES_USER: tourgor
+          POSTGRES_DB: tourgor_ci
+          # This hosted-runner fixture contains synthetic data only.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U tourgor -d tourgor_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Check formatting
+        run: test -z "$(gofmt -l $(git ls-files '*.go'))"
+      - run: go vet ./...
+      - run: pwsh -NoProfile -File scripts/test_backup.ps1
+      - run: go test ./...
+      - run: go test -race ./...
+        env:
+          CGO_ENABLED: "1"
+      - run: go test -race -tags=integration ./internal/app
+        env:
+          CGO_ENABLED: "1"
+          TOURGOR_TEST_DATABASE_URL: postgres://tourgor@localhost:5432/tourgor_ci?sslmode=disable
+      - run: go build ./cmd/server
+      - run: go build ./cmd/migrate
+      - run: go build ./cmd/manage
+      - run: docker build -t tourgor-ci .
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.16.0'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Runtime E2E and restart persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DB_PASSWORD="$(openssl rand -hex 24)"
+          export SMOKE_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$DB_PASSWORD"
+          echo "::add-mask::$SMOKE_PASSWORD"
+          export SMOKE_BASE_URL=http://localhost:18087
+          trap 'docker compose -p tourgor-ci-smoke -f configs/compose.smoke.yml down -v' EXIT
+          docker compose -p tourgor-ci-smoke -f configs/compose.smoke.yml up -d
+          printf '%s\n' "$SMOKE_PASSWORD" | docker compose -p tourgor-ci-smoke -f configs/compose.smoke.yml exec -T app ./manage seed-dev -password-stdin
+          SMOKE_RESTART_CONTAINER=tourgor-ci-smoke-app-1 go run ./scripts/smoke.go > smoke-result.json
+          export SMOKE_DOCUMENT_ID="$(python3 -c 'import json; print(json.load(open("smoke-result.json"))["document_id"])')"
+          export SMOKE_BOOKING_ID="$(python3 -c 'import json; print(json.load(open("smoke-result.json"))["booking_id"])')"
+          export SMOKE_BOOKING_SHA256="$(python3 -c 'import json; print(json.load(open("smoke-result.json"))["booking_sha256"])')"
+          go run ./scripts/smoke.go
+          export BROWSER_BASE_URL="$SMOKE_BASE_URL"
+          export BROWSER_PASSWORD="$SMOKE_PASSWORD"
+          npm run test:browser
+      - name: Save synthetic browser screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: browser-checks
+          # Error-context text can include password field values; export only safe captures/metrics.
+          path: |
+            run/browser-results/**/*.jpg
+            run/browser-results/**/*.png
+            run/browser-results/**/zoom-observations.json
+          if-no-files-found: ignore
+          retention-days: 7
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.16.0'
+      - run: npm ci
+      - run: npm run lint:api
+      - run: npm test
+      - name: Check JavaScript syntax
+        run: for file in web/static/js/*.js; do node --check "$file"; done

@@ -1,0 +1,14 @@
+{
+  "name": "tourgor-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test web/static/js/*.test.js",
+    "lint:api": "redocly lint docs/openapi.yaml",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@redocly/cli": "2.87.0"
+  }
+}

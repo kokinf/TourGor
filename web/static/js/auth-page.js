@@ -1,0 +1,10 @@
+import { request, formError } from './ui.js';
+// Находит элемент страницы по идентификатору
+const $ = id => document.getElementById(id);
+// Переключает видимость пароля без отправки формы
+function passwordVisibility(button, visible) { $(button.getAttribute('aria-controls')).type = visible ? 'text' : 'password'; button.setAttribute('aria-pressed', String(visible)); button.textContent = visible ? 'Скрыть пароль' : 'Показать пароль'; }
+for (const button of document.querySelectorAll('[data-password-toggle]')) button.addEventListener('click', () => passwordVisibility(button, button.getAttribute('aria-pressed') !== 'true'));
+// Переключает форму входа и регистрации
+function tab(name) { for (const button of document.querySelectorAll('[data-password-toggle]')) passwordVisibility(button, false); for (const key of ['login', 'register']) { $(key + 'Form').hidden = key !== name; $(key + 'Tab').setAttribute('aria-pressed', String(key === name)); $(key + 'Tab').className = key === name ? '' : 'secondary'; } $(name + 'Form').querySelector('input').focus(); }
+$('loginTab').addEventListener('click', () => tab('login')); $('registerTab').addEventListener('click', () => tab('register'));
+for (const name of ['login', 'register']) $(name + 'Form').addEventListener('submit', async event => { event.preventDefault(); const form = event.target, button = form.querySelector('button[type=submit]'); button.disabled = true; formError(form, null, $(name + 'Status')); const data = Object.fromEntries(new FormData(form)); if (name === 'login') data.return_to = new URLSearchParams(location.search).get('return_to') || ''; try { const result = await request('/api/v1/auth/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); if (name === 'login') { form.reset(); location.assign(result.redirect); } else { form.reset(); tab('login'); $('loginForm').elements.email.value = data.email; $('loginStatus').textContent = 'Кабинет создан. Войдите со своим паролем.'; } } catch (error) { formError(form, error, $(name + 'Status')); } finally { button.disabled = false; } });

@@ -1,0 +1,49 @@
+{{define "siteHeader"}}
+    <a class="skip-link" href="#main">К содержимому</a>
+    <header class="site-header">
+        <a class="brand" href="/">TourGor<span>Путешествия с понятными условиями</span></a>
+        <nav aria-label="Главная навигация">
+            <a href="/tours">Каталог</a>
+            {{if .User}}
+                <a href="/profile">Мой кабинет</a>
+                {{if eq .User.Role "manager"}}
+                    <a href="/manager">Рабочая очередь</a>
+                {{end}}
+                {{if eq .User.Role "admin"}}
+                    <a href="/admin/dashboard">Управление</a>
+                {{end}}
+                <button type="button" data-logout>Выйти</button>
+            {{else}}
+                <a href="/auth">Войти</a>
+            {{end}}
+        </nav>
+    </header>
+{{end}}
+{{define "siteFooter"}}
+    <footer class="site-footer">
+        <strong>TourGor</strong>
+        <p>Заявка не удерживает места. Наличие подтверждает менеджер. Оплата на сайте не предусмотрена.</p>
+    </footer>
+{{end}}
+{{define "staffHeader"}}
+    <a class="skip-link" href="#main">К содержимому</a>
+    <header class="site-header">
+        <a class="brand" href="/manager">TourGor<span>{{if eq .User.Role "admin"}}Кабинет администратора{{else}}Кабинет менеджера{{end}}</span></a>
+        <nav aria-label="Рабочий кабинет">
+            {{if .User}}
+                {{if eq .User.Role "admin"}}
+                    <a href="/admin?view=tours">Туры и выезды</a>
+                    <a href="/admin?view=users">Пользователи</a>
+                    <a href="/admin?view=audit">Аудит</a>
+                {{end}}
+            {{end}}
+            <a href="/manager">Заявки</a>
+            {{if eq .User.Role "manager"}}
+                <a href="/manager/tours">Туры и выезды</a>
+                <a href="/manager/clients">Клиенты</a>
+            {{end}}
+            <a href="/profile">Мой профиль</a>
+            <button type="button" data-logout>Выйти</button>
+        </nav>
+    </header>
+{{end}}

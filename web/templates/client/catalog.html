@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Выберите путешествие — TourGor</title>
+        <link rel="stylesheet" href="/static/css/client.css">
+        <script type="module" src="/static/js/catalog.js"></script>
+    </head>
+    <body>
+        {{template "siteHeader" .}}
+        <main id="main" tabindex="-1">
+            <section class="catalog-hero" aria-labelledby="catalogTitle">
+                <div class="intro">
+                    <p class="eyebrow">Ваш следующий маршрут</p>
+                    <h1 id="catalogTitle">Путешествие начинается с выбора</h1>
+                    <p>Сравните реальные выезды, даты и стоимость. Отправьте заявку — менеджер подтвердит места.</p>
+                </div>
+                <figure>
+                    <img src="/static/images/catalog-hero.jpg" width="1920" height="524" alt="Горное озеро на Алтае" fetchpriority="high">
+                    <figcaption>Алтай. Фрагмент фото: <a href="https://commons.wikimedia.org/wiki/File:Altai_mountain_lake_panorama_(6129949771).jpg">Pavel Kazachkov</a>, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>.</figcaption>
+                </figure>
+                <form id="heroSearch" class="filter-panel">
+                    <label>
+                        Куда поедем?
+                        <input name="q" type="search" maxlength="200" placeholder="Город, страна или название">
+                    </label>
+                    <label>
+                        Начало поездки от
+                        <input name="date_from" type="date">
+                    </label>
+                    <label>
+                        Окончание поездки до
+                        <input name="date_to" type="date">
+                    </label>
+                    <label>
+                        Участников в поездке
+                        <input name="travelers" type="number" min="1" max="10">
+                    </label>
+                    <button>Подобрать выезд</button>
+                </form>
+            </section>
+            <div class="catalog-layout">
+                <details id="filterPanel" open>
+                    <summary id="filterSummary">Параметры поиска</summary>
+                    <form id="filters" class="filter-panel">
+                        <label>
+                            Куда хотите поехать?
+                            <input name="q" type="search" maxlength="200" placeholder="Город, страна или название">
+                        </label>
+                        <label>
+                            Тип путешествия
+                            <select name="type">
+                                <option value="">Любой</option>
+                                <option value="beach">Пляжный отдых</option>
+                                <option value="excursion">Экскурсии</option>
+                                <option value="ski">Горные лыжи</option>
+                            </select>
+                        </label>
+                        <label>
+                            Начало не раньше
+                            <input type="date" name="date_from">
+                        </label>
+                        <label>
+                            Окончание не позже
+                            <input type="date" name="date_to">
+                        </label>
+                        <label>
+                            Цена от, ₽
+                            <input name="min_rubles" type="number" min="0" max="100000000" step="0.01" inputmode="decimal">
+                        </label>
+                        <label>
+                            Цена до, ₽
+                            <input name="max_rubles" type="number" min="0" max="100000000" step="0.01" inputmode="decimal">
+                        </label>
+                        <label>
+                            Участников
+                            <input name="travelers" type="number" min="1" max="10">
+                        </label>
+                        <label>
+                            Сортировка
+                            <select name="sort">
+                                <option value="departure_asc">Ближайшие выезды</option>
+                                <option value="price_asc">Сначала дешевле</option>
+                                <option value="price_desc">Сначала дороже</option>
+                            </select>
+                        </label>
+                        <button>Найти путешествие</button>
+                        <button type="reset" class="secondary">Сбросить</button>
+                    </form>
+                </details>
+                <section aria-labelledby="resultsTitle">
+                    <div class="section-heading">
+                        <h2 id="resultsTitle" tabindex="-1">Доступные путешествия</h2>
+                        <p id="status" role="status" aria-live="polite"></p>
+                    </div>
+                    <p id="activeFilters" class="selected-filters" hidden></p>
+                    <button id="retry" type="button" hidden>Повторить поиск</button>
+                    <div id="results" class="tour-grid">
+                    </div>
+                    <nav class="pagination" aria-label="Страницы каталога">
+                        <button id="previous" class="secondary">Назад</button>
+                        <span id="pageLabel"></span>
+                        <button id="next" class="secondary">Далее</button>
+                    </nav>
+                </section>
+            </div>
+        </main>
+        {{template "siteFooter" .}}
+    </body>
+</html>

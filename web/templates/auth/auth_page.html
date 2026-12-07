@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Вход и регистрация — TourGor</title>
+        <link rel="stylesheet" href="/static/css/client.css">
+        <script type="module" src="/static/js/auth-page.js"></script>
+    </head>
+    <body>
+        {{template "siteHeader" .}}
+        <main id="main" tabindex="-1">
+            <h1>Ваш кабинет путешествий</h1>
+            <p>Заявки, пассажиры и приватные документы в одном месте.</p>
+            <div class="auth-panel panel">
+                <div class="tab-buttons" role="group" aria-label="Вход или регистрация">
+                    <button id="loginTab" type="button" aria-pressed="true">Вход</button>
+                    <button id="registerTab" class="secondary" type="button" aria-pressed="false">Регистрация</button>
+                </div>
+                <form id="loginForm" method="post" action="/api/v1/auth/login">
+                    <h2>Войти</h2>
+                    <label>
+                        Email
+                        <input name="email" type="email" autocomplete="username" maxlength="254" required>
+                    </label>
+                    <label>
+                        Пароль
+                        <input id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+                    </label>
+                    <button type="button" class="secondary" data-password-toggle aria-controls="loginPassword" aria-pressed="false">Показать пароль</button>
+                    <p id="loginStatus" role="status" aria-live="polite"></p>
+                    <button type="submit">Войти в кабинет</button>
+                </form>
+                <form id="registerForm" method="post" action="/api/v1/auth/register" hidden>
+                    <h2>Создать кабинет клиента</h2>
+                    <label>
+                        Полное имя
+                        <input name="full_name" autocomplete="name" minlength="2" maxlength="120" required>
+                    </label>
+                    <label>
+                        Email
+                        <input name="email" type="email" autocomplete="email" maxlength="254" required>
+                    </label>
+                    <label>
+                        Пароль
+                        <input id="registerPassword" name="password" type="password" autocomplete="new-password" minlength="12" aria-describedby="passwordRule" required>
+                    </label>
+                    <button type="button" class="secondary" data-password-toggle aria-controls="registerPassword" aria-pressed="false">Показать пароль</button>
+                    <p id="passwordRule">Минимум 12 символов, максимум 72 байта UTF-8. Дополнительные требования к пунктуации отсутствуют.</p>
+                    <p id="registerStatus" role="status" aria-live="polite"></p>
+                    <button type="submit">Зарегистрироваться</button>
+                </form>
+            </div>
+        </main>
+        {{template "siteFooter" .}}
+    </body>
+</html>

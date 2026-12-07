@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Рабочая очередь — TourGor</title>
+        <link rel="stylesheet" href="/static/css/staff.css">
+        <script type="module" src="/static/js/staff-queue.js"></script>
+    </head>
+    <body>
+        {{template "staffHeader" .}}
+        <main id="main" tabindex="-1">
+            <h1 id="pageTitle">Рабочая очередь</h1>
+            <p id="status" role="status" aria-live="polite"></p>
+            <form id="filters">
+                <label>
+                    Поиск по номеру, клиенту или туру
+                    <input name="q" type="search">
+                </label>
+                <label>
+                    Статус
+                    <select name="status">
+                        <option value="">Все</option>
+                        <option value="pending">Ожидает решения</option>
+                        <option value="confirmed">Подтверждена</option>
+                        <option value="rejected">Отклонена</option>
+                        <option value="cancelled">Отменена</option>
+                    </select>
+                </label>
+                <label>
+                    Начало не раньше
+                    <input type="date" name="date_from">
+                </label>
+                <label>
+                    Окончание не позже
+                    <input type="date" name="date_to">
+                </label>
+                <button>Найти</button>
+            </form>
+            <div id="results" class="queue-results">
+            </div>
+            <nav aria-label="Страницы">
+                <button id="previous">Назад</button>
+                <span id="pagination"></span>
+                <button id="next">Далее</button>
+            </nav>
+            <dialog id="details" aria-labelledby="detailsTitle">
+                <h2 id="detailsTitle">Заявка</h2>
+                <div id="detailContent">
+                </div>
+                <form id="action">
+                    <label>
+                        Причина отказа или отмены
+                        <textarea name="reason" minlength="5" maxlength="500"></textarea>
+                    </label>
+                    <p id="actionError" role="alert"></p>
+                    <p id="actionStatus" role="status" aria-live="polite"></p>
+                    <button name="operation" value="confirm">Подтвердить</button>
+                    <button name="operation" value="reject">Отклонить</button>
+                    <button name="operation" value="cancel">Отменить</button>
+                </form>
+                <button id="closeDetails" autofocus>Закрыть</button>
+            </dialog>
+        </main>
+    </body>
+</html>

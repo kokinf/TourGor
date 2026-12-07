@@ -1,0 +1,26 @@
+{
+  "synthetic_data": true,
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "browser": "Microsoft Edge 158.0.4370.61 / Playwright",
+  "note": "Current shared role-specific headers. Read-only screenshots; manager tour management filtered to synthetic seed tours; admin list filtered by demo admin email; catalog filtered to synthetic seed tours; catalog and manager screens captured full-page.",
+  "files": [
+    {
+      "path": "catalog.jpg",
+      "bytes": 276605,
+      "sha256": "0d260926edf2126876a715c632ddec9147ebf72d5dc607c3d80b122e6053b965"
+    },
+    {
+      "path": "manager.jpg",
+      "bytes": 87949,
+      "sha256": "9d0acfa786f3fabd1a7a26cc6dcaab14ae90935f49d0b62b67c18ca348a4d232"
+    },
+    {
+      "path": "admin.jpg",
+      "bytes": 77575,
+      "sha256": "2e2edb8f109ce25af9c877ec88613adea697094a0444c20c41e4c69de29c9c21"
+    }
+  ]
+}

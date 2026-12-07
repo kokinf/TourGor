@@ -1,0 +1,48 @@
+# Временное синтетическое окружение CI; не подключать существующие volumes.
+services:
+  db:
+    image: postgres:16@sha256:d4c3314b2dd74ff23cd6cd07e4d7e737cb6ef791c22a7cbd744cfbfb4815df72
+    environment:
+      POSTGRES_DB: tourgor_smoke
+      POSTGRES_USER: tourgor
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set a synthetic DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -h 127.0.0.1 -U tourgor -d tourgor_smoke]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+  migrate:
+    image: ${TOURGOR_SMOKE_IMAGE:-tourgor-ci}
+    entrypoint: [./migrate]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &runtime-env
+      DB_HOST: db
+      DB_NAME: tourgor_smoke
+      DB_USER: tourgor
+      DB_PASSWORD: ${DB_PASSWORD:?Set a synthetic DB_PASSWORD}
+      SERVER_HOST: 0.0.0.0
+      PORT: "8080"
+      APP_ENV: development
+      APP_ORIGIN: http://localhost:18087
+      AUTH_LOCAL_HTTP: "true"
+      STORAGE_ROOT: /data/documents
+      OPERATIONS_ROOT: /data/operations
+  app:
+    image: ${TOURGOR_SMOKE_IMAGE:-tourgor-ci}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment: *runtime-env
+    ports:
+      - 127.0.0.1:18087:8080
+    volumes:
+      - documents:/data/documents
+      - operations:/data/operations
+volumes:
+  pgdata:
+  documents:
+  operations:

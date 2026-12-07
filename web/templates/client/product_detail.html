@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Путешествие — TourGor</title>
+        <link rel="stylesheet" href="/static/css/client.css">
+        <script type="module" src="/static/js/product-booking.js"></script>
+    </head>
+    <body>
+        {{template "siteHeader" .}}
+        <main id="main" tabindex="-1" data-tour-id="{{.TourID}}">
+            <a id="backLink" href="/tours">← К результатам поиска</a>
+            <p id="status" role="status" aria-live="polite">Загрузка путешествия…</p>
+            <article id="product" hidden>
+                <img id="heroImage" class="hero-image" src="/static/images/tour-placeholder.svg" alt="" width="1200" height="600">
+                <p id="destination" class="eyebrow"></p>
+                <h1 id="title"></h1>
+                <p id="description" class="description"></p>
+                <div class="two-columns">
+                    <section>
+                        <h2>Включено</h2>
+                        <ul id="included">
+                        </ul>
+                    </section>
+                    <section>
+                        <h2>Не включено</h2>
+                        <ul id="excluded">
+                        </ul>
+                    </section>
+                </div>
+            </article>
+            <section id="bookingSection" hidden aria-labelledby="bookingTitle">
+                <h2 id="bookingTitle">Выберите выезд и участников</h2>
+                <p>Одна цена для взрослых и детей. Всего от 1 до 10 участников, минимум один взрослый.</p>
+                <p id="sessionNote"></p>
+                <form id="selection" class="filter-panel">
+                    <label class="wide">
+                        Выезд
+                        <select id="departure" name="departure_id" required>
+                        </select>
+                    </label>
+                    <label>
+                        Взрослых
+                        <input name="adults" type="number" value="1" min="1" max="10" required>
+                    </label>
+                    <label>
+                        Детей
+                        <input name="children" type="number" value="0" min="0" max="9" required>
+                    </label>
+                    <fieldset class="wide">
+                        <legend>Пассажиры — выберите каждого участника</legend>
+                        <div id="passengers">
+                        </div>
+                        <a href="/profile#passengers">Добавить пассажира в кабинете</a>
+                    </fieldset>
+                    <button id="getQuote">Проверить условия и стоимость</button>
+                </form>
+                <section id="quoteSection" class="summary" hidden aria-labelledby="quoteTitle">
+                    <h3 id="quoteTitle">Проверьте сводку заявки</h3>
+                    <div id="quoteContent">
+                    </div>
+                    <label class="checkbox">
+                        <input id="accepted" type="checkbox">
+                        Я проверил(а) состав и согласен(на) с указанной стоимостью
+                    </label>
+                    <button id="submitBooking" disabled>Отправить заявку</button>
+                </section>
+                <p id="bookingStatus" role="status" aria-live="polite"></p>
+                <a id="openProfile" href="/profile#orders" hidden>Открыть мои заявки</a>
+            </section>
+        </main>
+        {{template "siteFooter" .}}
+    </body>
+</html>

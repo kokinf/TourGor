@@ -1,34 +1,69 @@
 services:
   db:
-    image: postgres:16
+    image: postgres:16@sha256:d4c3314b2dd74ff23cd6cd07e4d7e737cb6ef791c22a7cbd744cfbfb4815df72
     environment:
       POSTGRES_DB: tourgor
       POSTGRES_USER: tourgor
-      POSTGRES_PASSWORD: tourgorpass
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env or the environment}
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tourgor -d tourgor"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    build: .
+    image: tourgor:local
+    entrypoint: ["./migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &app-env
+      SERVER_HOST: "0.0.0.0"
+      PORT: "8080"
+      DB_HOST: "db"
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env or the environment}
+      APP_ENV: ${APP_ENV:-development}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+      AUTH_LOCAL_HTTP: ${AUTH_LOCAL_HTTP:-true}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+      STORAGE_ROOT: /data/documents
+      OPERATIONS_ROOT: /data/operations
 
   app:
-    build: .
+    image: tourgor:local
     ports:
-      - "8080:8080"
+      - "127.0.0.1:${PORT:-8080}:8080"
     depends_on:
-      - db
-    environment:
-      - PORT=8080
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    environment: *app-env
+    volumes:
+      - documents:/data/documents
+      - operations:/data/operations
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:$${PORT}/health/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
 
   pgadmin:
-    image: dpage/pgadmin4
+    profiles: ["dev-tools"]
+    image: dpage/pgadmin4@sha256:50700ac17936d0227f9e3e4bb086a91efb67064debc4b4737c35545bf1564088
     ports:
-      - "5050:80"
+      - "127.0.0.1:5050:80"
     environment:
       PGADMIN_DEFAULT_EMAIL: admin@tourgor.ru
-      PGADMIN_DEFAULT_PASSWORD: tourgorpass
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-}
     depends_on:
       - db
 
 volumes:
   pgdata:
+  documents:
+  operations:
